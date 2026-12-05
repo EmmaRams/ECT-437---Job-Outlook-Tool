@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Job Outlook</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <h1>Job Outlook</h1>
+
+    <p>Small example: projections for 2024-2034 and annual median pay for May 2025.</p>
+
+    <form>
+        <label for="state">State:</label>
+        <select name="state" id="state">
+            <option value="">Both</option>
+            <option value="IN" {% if state == 'IN' %}selected{% endif %}>Indiana</option>
+            <option value="OH" {% if state == 'OH' %}selected{% endif %}>Ohio</option>
+        </select>
+
+        <br>
+
+        <label for="job-search">Search for an occupation:</label>
+        <input type="text" id="job-search" name="" placeholder="Search by keyword" onkeyup="liveSearch()"/>
+
+        <br>
+
+        <label for="jobs">Occupation:</label>
+
+        <br>
+
+        <select name="jobs" id="jobs" size="20" required>
+            <option value="placeholder" disabled>Select an occupation...</option>
+            {%for i in occupationList%}
+                <option value="{{i}}" {% if jobs == i %}selected{% endif %}>{{i}}</option>
+            {%endfor%} 
+        </select>
+
+        <br>
+
+        <button>Show</button>
+    </form>
+    
+    <table>
+        <tr><th>Job</th><th>State</th><th>Growth</th><th>Annual openings</th><th>Median salary</th></tr>
+        {% for job in jobs %}
+        <tr><td>{{ job.title }}</td><td>{{ job.state }}</td><td>{{ job.growth_pct }}%</td><td>{{ job.annual_openings }}</td><td>${{ job.median }}</td></tr>
+        {% endfor %}
+    </table>
+
+    <p>Sources: Projections Central and BLS. These figures are not current job listings.</p>
+
+<script type="text/javascript">
+
+function liveSearch() {
+    const searchTerm = document.getElementById("job-search").value.toLowerCase();
+    const listItems = document.querySelectorAll("#jobs option");
+
+    listItems.forEach((item) => {
+        const text = item.textContent.toLowerCase(); 
+
+        if (text.includes(searchTerm)){
+            item.style.display = "";
+        } else{
+            item.style.display = "none";
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>

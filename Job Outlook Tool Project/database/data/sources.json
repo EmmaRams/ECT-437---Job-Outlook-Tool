@@ -1,0 +1,8 @@
+{
+  "projections": "https://projectionscentral.org/directdownloads",
+  "projection_years": "2024-2034",
+  "wages": "https://www.bls.gov/oes/tables.htm",
+  "wage_date": "May 2025",
+  "snapshot_date": "2026-10-26",
+  "note": "Two sample records from our research. We need more data here."
+}

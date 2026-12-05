@@ -1,0 +1,16 @@
+body {
+    font-family: Arial; 
+    margin: 30px; 
+}
+
+th, td {
+    border: 1px solid black; 
+    padding: 8px; 
+    font-weight: normal; 
+}
+
+table {
+    border-collapse: collapse; 
+
+}
+/* We need to work on the layout here. */
