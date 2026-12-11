@@ -12,6 +12,8 @@
     <p>Job growth, annual openings and annual median pay.</p>
     {% if jobs and jobs[0].base_year is none %}
     <p>These starter records do not include projection or wage dates.</p>
+    {% else %}
+    {% if jobs %}<p>Projections: {{ jobs[0].base_year }}–{{ jobs[0].end_year }}.</p>{% endif %}
     {% endif %}
 
     <form method="get">
@@ -54,7 +56,7 @@
         {% endfor %}
     </table>
 
-    <p>Sources: Projections Central and BLS. These figures are not current job listings.</p>
+    <p>Source: Projections Central. Salary data has not been imported. These figures are not current job listings.</p>
 
 <script type="text/javascript">
 
