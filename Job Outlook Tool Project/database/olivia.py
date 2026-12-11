@@ -1,4 +1,5 @@
 """Connect the API and webpage code to the database."""
+from db import DB_PATH
 from api_adapter import save_api_projections
 from import_data import save_wages
 from queries import get_outlook
@@ -21,11 +22,11 @@ def store_salary_records(records):
     # Use a YYYY-MM-DD retrieval date and the BLS dataset URL as wage_source.
     return save_wages(records)
 
-def get_webpage_records(state='', title=''):
+def get_webpage_records(state='', title='', path=DB_PATH):
     # Use an empty state for both states, or IN/OH for one state.
     # Return a list of dictionaries for the HTML template.
     # Select projection and wage periods explicitly in queries.py.
-    return get_outlook(state=state, title=title)
+    return get_outlook(state=state, title=title, path=path)
 
 # Connect to a Flask route like this:
 # state = request.args.get('state', '')

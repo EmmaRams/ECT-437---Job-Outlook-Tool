@@ -1,49 +1,36 @@
+from pathlib import Path
+import sys
 from flask import Flask, render_template, request
-from database.db import connect
-import requests
 
-app = Flask(__name__)
+# Find the database folder beside this server file.
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'database'))
+from db import DB_PATH
+from olivia import get_webpage_records
 
-@app.route("/")
+app = Flask(__name__, template_folder=str(Path(__file__).resolve().parent / 'templates'))
+app.config['DATABASE_PATH'] = DB_PATH
+
+@app.route('/')
 def home():
-    state = request.args.get("state", "")
-    if state not in ("", "IN", "OH"):
-        return "Please choose Indiana or Ohio.", 400
+    state = request.args.get('state', '')
+    keyword = request.args.get('q', '').strip()
+    selected_job = request.args.get('jobs', '').strip()
+    if state not in ('', 'IN', 'OH'):
+        return 'Please choose Indiana or Ohio.', 400
 
-    url = 'https://public.projectionscentral.org/Projections/LongTermRestJson/18'
-    occupationList = []
-    page = 0
+    try:
+        all_jobs = get_webpage_records(state, path=app.config['DATABASE_PATH'])
+        occupationList = sorted({job['title'] for job in all_jobs})
+        jobs = get_webpage_records(state, selected_job or keyword,
+                                   path=app.config['DATABASE_PATH'])
+    except FileNotFoundError:
+        return 'Database missing. Run python database/init_db.py from the project folder.', 503
 
-    while True:
-        params = {"page": page, "items_per_page": 1000}
+    if selected_job:
+        jobs = [job for job in jobs if job['title'] == selected_job]
+    return render_template('index.html', jobs=jobs, state=state,
+                           occupationList=occupationList,
+                           selected_job=selected_job, keyword=keyword)
 
-        response = requests.get(url, params=params)
-        data = response.json()
-
-        for row in data.get("rows", []):
-            occupationList.append(row["Title"])
-
-        pager = data.get("pager", {})
-        if page + 1 >= pager.get("total_pages", 1):
-            break
-        page += 1   
-
-    db = connect()
-    sql = """SELECT o.title, p.state, p.growth_pct, p.annual_openings,
-                    w.median
-             FROM occupations o
-             JOIN projections p ON o.soc = p.soc
-             JOIN wages w ON w.soc = p.soc AND w.state = p.state"""
-    values = []
-
-    if state:
-        sql += " WHERE p.state = ?"
-        values.append(state)
-        
-    jobs = db.execute(sql, values).fetchall()
-    db.close()
-    return render_template("index.html", jobs=jobs, state=state, occupationList=occupationList)
-
-# We need job search and more data here.
-if __name__ == "__main__":
+if __name__ == '__main__':
     app.run()

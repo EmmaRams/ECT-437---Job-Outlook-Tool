@@ -4,15 +4,17 @@
 <head>
     <meta charset="utf-8">
     <title>Job Outlook</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
     <h1>Job Outlook</h1>
 
-    <p>Small example: projections for 2024-2034 and annual median pay for May 2025.</p>
+    <p>Job growth, annual openings and annual median pay.</p>
+    {% if jobs and jobs[0].base_year is none %}
+    <p>These starter records do not include projection or wage dates.</p>
+    {% endif %}
 
-    <form>
+    <form method="get">
         <label for="state">State:</label>
         <select name="state" id="state">
             <option value="">Both</option>
@@ -23,7 +25,7 @@
         <br>
 
         <label for="job-search">Search for an occupation:</label>
-        <input type="text" id="job-search" name="" placeholder="Search by keyword" onkeyup="liveSearch()"/>
+        <input type="text" id="job-search" name="q" value="{{ keyword }}" placeholder="Search by keyword" onkeyup="liveSearch()"/>
 
         <br>
 
@@ -31,10 +33,10 @@
 
         <br>
 
-        <select name="jobs" id="jobs" size="20" required>
-            <option value="placeholder" disabled>Select an occupation...</option>
+        <select name="jobs" id="jobs" size="20">
+            <option value="" {% if not selected_job %}selected{% endif %}>All occupations</option>
             {%for i in occupationList%}
-                <option value="{{i}}" {% if jobs == i %}selected{% endif %}>{{i}}</option>
+                <option value="{{i}}" {% if selected_job == i %}selected{% endif %}>{{i}}</option>
             {%endfor%} 
         </select>
 
@@ -46,7 +48,9 @@
     <table>
         <tr><th>Job</th><th>State</th><th>Growth</th><th>Annual openings</th><th>Median salary</th></tr>
         {% for job in jobs %}
-        <tr><td>{{ job.title }}</td><td>{{ job.state }}</td><td>{{ job.growth_pct }}%</td><td>{{ job.annual_openings }}</td><td>${{ job.median }}</td></tr>
+        <tr><td>{{ job.title }}</td><td>{{ job.state }}</td><td>{{ job.growth_pct }}%</td><td>{{ job.annual_openings }}</td><td>{% if job.median is not none %}${{ "{:,.0f}".format(job.median) }}{% else %}Not available{% endif %}</td></tr>
+        {% else %}
+        <tr><td colspan="5">No matching records in the database.</td></tr>
         {% endfor %}
     </table>
 
@@ -56,12 +60,13 @@
 
 function liveSearch() {
     const searchTerm = document.getElementById("job-search").value.toLowerCase();
+    document.getElementById("jobs").value = "";
     const listItems = document.querySelectorAll("#jobs option");
 
     listItems.forEach((item) => {
         const text = item.textContent.toLowerCase(); 
 
-        if (text.includes(searchTerm)){
+        if (item.value === "" || text.includes(searchTerm)){
             item.style.display = "";
         } else{
             item.style.display = "none";
