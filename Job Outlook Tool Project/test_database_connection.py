@@ -21,27 +21,30 @@ class DatabaseConnectionTests(unittest.TestCase):
         app.config.update(TESTING=True, DATABASE_PATH=self.path)
         self.client = app.test_client()
 
-    def test_committed_starter_database_opens_without_modification(self):
+    def test_imported_database_opens_without_modification(self):
         before = hashlib.sha256(self.path.read_bytes()).digest()
         rows = get_outlook(path=self.path)
-        self.assertEqual(len(rows), 2)
-        self.assertIsNone(rows[0]['base_year'])
-        self.assertIsNone(rows[0]['wage_year'])
+        self.assertEqual(len(rows), 1524)
+        self.assertEqual(len({row['soc'] for row in rows}), 802)
+        self.assertEqual(sum(row['state'] == 'IN' for row in rows), 775)
+        self.assertEqual(sum(row['state'] == 'OH' for row in rows), 749)
+        self.assertTrue(all(row['base_year'] == 2024 and row['end_year'] == 2034 for row in rows))
+        self.assertTrue(all(row['projection_source'].startswith('https://public.projectionscentral.org/') for row in rows))
+        self.assertTrue(all(row['median'] is None for row in rows))
         page = self.client.get('/')
         self.assertEqual(page.status_code, 200)
-        self.assertIn(b'$105,920', page.data)
-        self.assertIn(b'$114,090', page.data)
-        self.assertIn(b'do not include projection or wage dates', page.data)
+        for title in (b'Accountants and Auditors', b'Registered Nurses', b'Software Developers'):
+            self.assertIn(title, page.data)
+        self.assertIn(b'Not available', page.data)
         self.assertEqual(hashlib.sha256(self.path.read_bytes()).digest(), before)
 
     def test_state_and_search_filters(self):
-        for state, included, excluded in [('IN', b'$105,920', b'$114,090'),
-                                           ('OH', b'$114,090', b'$105,920')]:
-            page = self.client.get('/', query_string={'state': state, 'q': 'Software'})
-            self.assertEqual(page.status_code, 200)
-            self.assertIn(included, page.data)
-            self.assertNotIn(excluded, page.data)
-        self.assertIn(b'No matching records', self.client.get('/?q=Unknown').data)
+        for state in ('IN', 'OH'):
+            rows = get_outlook(state=state, title='nurse', path=self.path)
+            self.assertGreater(len(rows), 1)
+            self.assertTrue(all(row['state'] == state and 'nurse' in row['title'].lower() for row in rows))
+            self.assertEqual(self.client.get('/', query_string={'state': state, 'q': 'nurse'}).status_code, 200)
+        self.assertIn(b'No matching records', self.client.get('/?q=zzzzUnknown').data)
         self.assertEqual(self.client.get('/?state=CA').status_code, 400)
 
     def test_literal_search_and_selected_occupation(self):
