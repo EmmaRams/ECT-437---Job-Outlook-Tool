@@ -11,13 +11,17 @@ To run the project:
     
     Clone the repository
 
-    Open your Command prompt and redirect to the folder, then run the following command:
+    Open your Command prompt and redirect to the folder, then run the following commands:
     
             On Windows:
+        > py -3 -m venv .venv
         > .venv\Scripts\activate
 
             On MacOS:
+        $ python3 -m venv .venv
         $ . .venv/bin/activate
+
+    The first command creates the .venv folder within the project, and the second activates it. You only need to create the .venv folder the first time you run it,     but you must activate the .venv folder in each instance of the terminal.
 
     Install Flask if you have not yet with the following command:
 
