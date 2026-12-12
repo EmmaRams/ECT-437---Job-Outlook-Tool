@@ -1,6 +1,6 @@
 Current Status:
 
-Currently when running the project it only shows one job in Indiana and Ohio using a basic SQLite database which was used for testing. Users are able to select between states and it will show the correct state's information. Users can select between a list of occupations, but it will only show the data for Software Developers. We need to connect the database files to the main project so that it shows the correct data. The search bar is functional and shows matching occupations in the selection menu. 
+Users are able to select between states and it will show the correct state's information. Users can select between a list of occupations, and it will show the correct occupation's information. Next steps would include adding salary data and adding CSS styles. 
 
 Requirements: 
 
